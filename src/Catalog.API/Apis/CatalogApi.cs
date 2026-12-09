@@ -134,6 +134,7 @@ public static class CatalogApi
         [Description("The name of the item to return")] string? name,
         [Description("The types of items to return. Repeat the parameter to filter by multiple types.")] int[]? type,
         [Description("The brands of items to return. Repeat the parameter to filter by multiple brands.")] int[]? brand,
+        // Optional sort parameter added (defaults to null / name-asc) so callers can sort across the full catalog.
         [Description("The sort order: name-asc (default), name-desc, price-asc, or price-desc")] string? sort = null)
     {
         var pageSize = paginationRequest.PageSize;
@@ -157,6 +158,9 @@ public static class CatalogApi
         var totalItems = await root
             .LongCountAsync();
 
+        // Apply deterministic server-side sorting before Skip/Take so pagination slices
+        // the globally ordered catalog (replaces the previous hardcoded OrderBy(c => c.Name)).
+        // Unrecognized or omitted sort values fall back to name-asc.
         var ordered = sort switch
         {
             "name-desc" => root.OrderByDescending(c => c.Name).ThenBy(c => c.Id),
