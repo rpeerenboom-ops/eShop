@@ -133,7 +133,8 @@ public static class CatalogApi
         [AsParameters] CatalogServices services,
         [Description("The name of the item to return")] string? name,
         [Description("The types of items to return. Repeat the parameter to filter by multiple types.")] int[]? type,
-        [Description("The brands of items to return. Repeat the parameter to filter by multiple brands.")] int[]? brand)
+        [Description("The brands of items to return. Repeat the parameter to filter by multiple brands.")] int[]? brand,
+        [Description("The sort order: name-asc (default), name-desc, price-asc, or price-desc")] string? sort = null)
     {
         var pageSize = paginationRequest.PageSize;
         var pageIndex = paginationRequest.PageIndex;
@@ -156,9 +157,16 @@ public static class CatalogApi
         var totalItems = await root
             .LongCountAsync();
 
-        var itemsOnPage = await root
+        var ordered = sort switch
+        {
+            "name-desc" => root.OrderByDescending(c => c.Name).ThenBy(c => c.Id),
+            "price-asc" => root.OrderBy(c => c.Price).ThenBy(c => c.Name).ThenBy(c => c.Id),
+            "price-desc" => root.OrderByDescending(c => c.Price).ThenBy(c => c.Name).ThenBy(c => c.Id),
+            _ => root.OrderBy(c => c.Name).ThenBy(c => c.Id),
+        };
+
+        var itemsOnPage = await ordered
             .Include(ci => ci.CatalogBrand)
-            .OrderBy(c => c.Name)
             .Skip(pageSize * pageIndex)
             .Take(pageSize)
             .ToListAsync();
