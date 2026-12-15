@@ -179,6 +179,18 @@
     line-height: 1.2;
 }
 
+/* Home tagline: a contrasting italic face so the season line reads as a
+   distinct callout under the geometric heading. */
+.eshop-hero.is-home .eshop-hero-intro p {
+    font-family: 'Open Sans', 'Plus Jakarta Sans', sans-serif;
+    font-style: italic;
+    font-weight: 700;
+    font-size: clamp(1.2rem, 2.4vw, 2.05rem);
+    line-height: 1.28;
+    letter-spacing: 0.012em;
+    color: var(--color-ink);
+}
+
 .eshop-hero-intro p:empty {
     display: none;
 }
